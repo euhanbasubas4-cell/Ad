@@ -10,8 +10,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - run: mvn -B package
+      - name: Find the project and build
+        run: |
+          if [ -f Adey-plugin.zip ]; then unzip -o Adey-plugin.zip; fi
+          POM=$(find . -name pom.xml | head -n 1)
+          if [ -z "$POM" ]; then echo "No pom.xml found. Files in repo:"; find . -type f -not -path './.git/*'; exit 1; fi
+          mvn -B -f "$POM" package
       - uses: actions/upload-artifact@v4
         with:
           name: Adey
-          path: target/Adey-*.jar
+          path: '**/target/Adey-*.jar'
